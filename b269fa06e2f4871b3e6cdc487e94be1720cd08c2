@@ -451,6 +451,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "17749d6d_7a7f5e2d",
+        "filename": "src/main/java/com/gerritforge/gerrit/plugins/multisite/forwarder/ForwardedIndexChangeHandler.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 186,
+      "author": {
+        "id": 1015244
+      },
+      "writtenOn": "2026-12-14T14:36:30Z",
+      "side": 1,
+      "message": "\u003e What if the ref does not exist on the global-refdb?\n\u003e Do we consider that the change actually exists or will exist in the future?\n\n\nThe problem is that an empty result does not tell us necessarily that the ref is absent. Both [`ZooKeeper\u0027s` `get()`](https://github.com/GerritForge/zookeeper-refdb/blob/master/src/main/java/com/gerritforge/gerrit/plugins/validation/dfsrefdb/zookeeper/ZkSharedRefDatabase.java#L243) and [`DynamoDB`\u0027s `get()`](https://github.com/GerritForge/aws-dynamodb-refdb/blob/master/src/main/java/com/gerritforge/gerrit/plugins/validation/dfsrefdb/dynamodb/DynamoDBRefDatabase.java#L270) return `Optional.empty()` after a read failure.\n\nSo assuming that a missing entry means it \"has been deleted\" would be wrong; imho, the safest thing to do is to retry. We could be in a situation, for example, where the index event arrives before replication catches up, and the global-refdb read could fail, returning empty.\n\nThe only condition that tells us for sure the entry has been deleted is the zero ID, which is the only case where we should stop retrying imho.\n\nWDYT?",
+      "parentUuid": "639ea69b_0c9a4305",
+      "range": {
+        "startLine": 180,
+        "startChar": 0,
+        "endLine": 186,
+        "endChar": 23
+      },
+      "revId": "b269fa06e2f4871b3e6cdc487e94be1720cd08c2",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "d0658499_08edf916",
         "filename": "src/test/java/com/gerritforge/gerrit/plugins/multisite/forwarder/ForwardedIndexChangeHandlerTest.java",
         "patchSetId": 4
@@ -516,6 +540,24 @@
       "side": 1,
       "message": "Agreed. I will add `shouldRetryMissingChangeWhenAbsentOnGlobalRefDb`: an empty result keeps the retry, because it can also mean the read failed (see [here](https://github.com/GerritForge/zookeeper-refdb/blob/master/src/main/java/com/gerritforge/gerrit/plugins/validation/dfsrefdb/zookeeper/ZkSharedRefDatabase.java#L243)).",
       "parentUuid": "d8581167_220a33c1",
+      "revId": "b269fa06e2f4871b3e6cdc487e94be1720cd08c2",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4253497c_1881d295",
+        "filename": "src/test/java/com/gerritforge/gerrit/plugins/multisite/forwarder/ForwardedIndexChangeHandlerTest.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 154,
+      "author": {
+        "id": 1015244
+      },
+      "writtenOn": "2026-12-14T14:36:30Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1b510e1b_81919c73",
       "revId": "b269fa06e2f4871b3e6cdc487e94be1720cd08c2",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
