@@ -245,6 +245,7 @@ function create_kafka_topics {
   local partitions
   partitions=$(get_index_partition_count)
   create_kafka_topic "gerrit_index" "$partitions"
+  create_kafka_topic "gerrit_stream" 1
 }
 
 function create_kafka_topic {
