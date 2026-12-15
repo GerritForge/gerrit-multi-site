@@ -54,7 +54,34 @@ function deploy_tls_certificates {
   cat $HA_PROXY_CERTIFICATES_DIR/MyCertificate.crt $HA_PROXY_CERTIFICATES_DIR/GerritLocalKey.key | tee $HA_PROXY_CERTIFICATES_DIR/GerritLocalKey.pem
 }
 
+# Count subscriptions per Gerrit instance, not distinct topics.
+function get_subscriber_count {
+  local plugins="$1/plugins"
+  local replication_config="$SCRIPT_DIR/configs/replication.config"
+  local subscribers=(gerrit_batch_index gerrit_stream gerrit_cache_eviction gerrit_list_project)
+
+  if [ -f "$plugins/websession-broker.jar" ]; then
+    subscribers+=(websession-broker)
+  fi
+
+  # Pull-replication subscribes to gerrit_stream separately from multi-site
+  # unless it listens to Gerrit's stream events directly.
+  if [ -f "$plugins/pull-replication.jar" ] &&
+     git config --file "$replication_config" --get replication.eventBrokerTopic >/dev/null &&
+     [ "$(git config --file "$replication_config" --bool replication.consumeStreamEvents)" != "true" ]; then
+    subscribers+=(pull-replication)
+  fi
+
+  # Auto-ack uses one subscriber for gerrit_index, manual ack uses one per partition.
+  local index_subscribers
+  index_subscribers=$(get_index_partition_count)
+  echo $((${#subscribers[@]} + index_subscribers))
+}
+
 function copy_config_files {
+  export LOCATION_TEST_SITE=$3
+  export NUMBER_OF_SUBSCRIBERS=$(get_subscriber_count "$LOCATION_TEST_SITE")
+
   for file in `ls $SCRIPT_DIR/configs/*.config`
   do
     file_name=`basename $file`
@@ -66,7 +93,6 @@ function copy_config_files {
     fi
 
     export GERRIT_HTTPD_PORT=$2
-    export LOCATION_TEST_SITE=$3
     export GERRIT_SSHD_PORT=$4
     export REPLICATION_HTTPD_PORT=$5
     export GERRIT_HOSTNAME=$6
