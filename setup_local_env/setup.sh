@@ -55,6 +55,17 @@ function deploy_tls_certificates {
 }
 
 function copy_config_files {
+  export LOCATION_TEST_SITE=$3
+  local topics=(gerrit_batch_index gerrit_stream gerrit_cache_eviction gerrit_list_project)
+  if [ -f "$LOCATION_TEST_SITE/plugins/websession-broker.jar" ]; then
+    topics+=(gerrit_web_session)
+  fi
+
+  # Auto-ack uses one subscriber for gerrit_index, manual ack uses one per partition.
+  local index_subscribers
+  index_subscribers=$(get_index_partition_count)
+  export NUMBER_OF_SUBSCRIBERS=$((${#topics[@]} + index_subscribers))
+
   for file in `ls $SCRIPT_DIR/configs/*.config`
   do
     file_name=`basename $file`
@@ -66,7 +77,6 @@ function copy_config_files {
     fi
 
     export GERRIT_HTTPD_PORT=$2
-    export LOCATION_TEST_SITE=$3
     export GERRIT_SSHD_PORT=$4
     export REPLICATION_HTTPD_PORT=$5
     export GERRIT_HOSTNAME=$6
